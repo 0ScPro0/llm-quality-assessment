@@ -8,7 +8,7 @@ backend/ENV/
 
 # Environment variables
 backend/.env
-backend/.env.*
+backend/.env
 backend/.vscode/settings.json
 
 # Python cache

@@ -7,7 +7,7 @@ e.g. ``DATABASE__URL`` or ``SERVER__PORT``.
 from pathlib import Path
 from typing import List
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).parent.parent.parent  # backend
@@ -36,49 +36,12 @@ class DatabaseConfig(BaseModel):
     """SQLAlchemy engine and SQLite-specific configuration."""
 
     # Plain str instead of PostgresDsn: production uses SQLite.
-    url: str = Field(default="sqlite+aiosqlite:///./database.db")
+    url: PostgresDsn = Field(default=PostgresDsn("postgresql://postgres:postgres@localhost:5432/qa_llm"))
     echo: bool = Field(default=False)
     echo_pool: bool = Field(default=False)
     pool_size: int = Field(default=5)
     max_overflow: int = Field(default=10)
     pool_pre_ping: bool = Field(default=True)
-
-    # SQLite-specific
-    sqlite_journal_mode: str = Field(default="WAL")
-    sqlite_busy_timeout: int = Field(default=5000)
-
-    @field_validator("url")
-    @classmethod
-    def _resolve_sqlite_path(cls, value: str) -> str:
-        """
-        Anchor relative SQLite paths to backend/ instead of the CWD.
-
-        This matters when running via uvicorn/PyInstaller from different
-        working directories: the application and Alembic must open the
-        same database file.
-        """
-        if not value.startswith("sqlite"):
-            return value
-
-        prefix, separator, db_path = value.partition(":///")
-        if not separator or db_path.startswith(":"):
-            return value  # Leave :memory: and other special names untouched.
-
-        path = Path(db_path).expanduser()
-        if not path.is_absolute():
-            path = BASE_DIR / path
-
-        return f"{prefix}:///{path.resolve().as_posix()}"
-
-    @property
-    def is_sqlite(self) -> bool:
-        """Whether the configured URL points to SQLite."""
-        return self.url.startswith("sqlite")
-
-    @property
-    def sync_url(self) -> str:
-        """URL for the synchronous Alembic engine."""
-        return self.url.replace("sqlite+aiosqlite", "sqlite", 1)
 
 
 class AIConfig(BaseModel):
