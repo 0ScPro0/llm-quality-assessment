@@ -1,0 +1,142 @@
+# ==================== BACKEND (Python) ====================
+
+# Virtual environments
+backend/venv/
+backend/env/
+backend/.venv
+backend/ENV/
+
+# Environment variables
+backend/.env
+backend/.env.*
+backend/.vscode/settings.json
+
+# Python cache
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/*.pyo
+backend/*.pyd
+backend/.Python
+
+# Distribution / packaging
+backend/*.egg-info/
+backend/*.egg
+backend/develop-eggs/
+backend/dist/
+backend/downloads/
+backend/eggs/
+backend/.eggs/
+backend/lib/
+backend/lib64/
+backend/parts/
+backend/sdist/
+backend/var/
+backend/wheels/
+backend/pip-wheel-metadata/
+backend/share/python-wheels/
+backend/*.manifest
+backend/*.spec
+
+# Installer logs
+backend/pip-log.txt
+backend/pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+backend/htmlcov/
+backend/.tox/
+backend/.nox/
+backend/.coverage
+backend/.cache
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.dmypy.json
+backend/dmypy.json
+backend/.benchmarks
+
+# Database
+backend/*.db
+backend/*.sqlite3
+backend/instance/
+
+# Logs
+backend/*.log
+backend/logs/
+
+# IDE
+backend/.vscode/
+backend/.idea/
+backend/*.swp
+backend/*.swo
+
+# Other
+backend/tests/prototypes
+backend/test_credentials.json
+count_lines.py
+
+# ==================== FRONTEND  ====================
+
+# Logs
+frontend/logs
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+frontend/node_modules
+frontend/dist
+frontend/dist-ssr
+frontend/*.local
+
+# Editor directories and files
+frontend/.vscode/*
+frontend/!.vscode/extensions.json
+frontend/.idea
+frontend/.DS_Store
+frontend/*.suo
+frontend/*.ntvs*
+frontend/*.njsproj
+frontend/*.sln
+frontend/*.sw?
+
+
+# ==================== DOCKER ====================
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# ==================== OS & EDITORS ====================
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Windows
+Desktop.ini
+
+# ==================== PROJECT SPECIFIC ====================
+
+# API keys and secrets
+*_key.txt
+*_secret.txt
+config/secrets.*
+
+# Database dumps
+*.dump
+*.sql.gz
+backups/
