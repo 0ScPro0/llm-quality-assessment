@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database.models.base import Base
 from database.models.mixins import CreatedAtMixin, TicketIdMixin
-from enums.analysis import AnalysisStatus, AnalysisType
+from enums import AnalysisStatus, AnalysisType
 
 if TYPE_CHECKING:
     from database.models.ticket import Ticket

@@ -10,7 +10,7 @@ from pydantic import EmailStr
 
 from database.models.base import Base
 from database.models.mixins import CreatedAtMixin
-from enums.user import UserRole
+from enums import UserRole
 
 if TYPE_CHECKING:
     from database.models.ticket import Ticket
@@ -20,7 +20,9 @@ if TYPE_CHECKING:
 
 class User(Base, CreatedAtMixin):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    email: Mapped[EmailStr] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    email: Mapped[EmailStr] = mapped_column(
+        String(255), nullable=False, unique=True, index=True
+    )
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(
         EnumSql(
