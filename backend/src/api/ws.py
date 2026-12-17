@@ -1,19 +1,17 @@
 ﻿"""WebSocket endpoint for real-time ticket chat."""
 
-import jwt
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.security import decode_token
 from database.database import database
 from repositories import user_repository
-from services import ticket_service
+from services.ticket_service import TicketService
 from services.ws_manager import manager
 
 router = APIRouter(tags=["ws"])
 
 
-async def _authenticate_ws(websocket: WebSocket, session: AsyncSession):
+async def _authenticate_ws(websocket: WebSocket, session):
     """Authenticate websocket via ?token=... or Authorization header."""
     token = websocket.query_params.get("token")
     if not token:
@@ -50,7 +48,8 @@ async def ticket_ws(websocket: WebSocket, ticket_id: int) -> None:
         if user is None:
             return
         try:
-            ticket = await ticket_service.get_ticket_or_404(session, ticket_id)
+            ticket_service = TicketService(session)
+            ticket = await ticket_service.get_ticket_or_404(ticket_id)
             ticket_service.ensure_ticket_access(ticket, user)
         except Exception:
             await websocket.close(code=4403)
