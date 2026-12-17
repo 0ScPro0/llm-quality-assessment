@@ -1,4 +1,4 @@
-from schemas.analysis_schemas import (
+﻿from schemas.analysis_schemas import (
     BaseAnalysis,
     CreateAnalysis,
     UpdateAnalysis,
@@ -8,7 +8,16 @@ from schemas.analysis_criterion_schemas import (
     CreateAnalysisCriterion,
     UpdateAnalysisCriterion,
 )
-from schemas.auth_schemas import AccessToken, RefreshToken, Token
+from schemas.auth_schemas import (
+    AccessToken,
+    RefreshToken,
+    Token,
+    RegisterRequest,
+    LoginRequest,
+    UserRead,
+    AuthResponse,
+    MessageResponse,
+)
 from schemas.message_schemas import BaseMessage, CreateMessage, UpdateMessage
 from schemas.ticket_schemas import BaseTicket, CreateTicket, UpdateTicket
 from schemas.ticket_status_history_schemas import (
@@ -22,6 +31,11 @@ __all__ = [
     "AccessToken",
     "RefreshToken",
     "Token",
+    "RegisterRequest",
+    "LoginRequest",
+    "UserRead",
+    "AuthResponse",
+    "MessageResponse",
     "BaseAnalysis",
     "CreateAnalysis",
     "UpdateAnalysis",
