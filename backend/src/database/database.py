@@ -45,7 +45,7 @@ class Database:
 
 
 database = Database(
-    url=settings.database.url,
+    url=str(settings.database.url),
     echo=settings.database.echo,
     echo_pool=settings.database.echo_pool,
     pool_size=settings.database.pool_size,
