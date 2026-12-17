@@ -36,7 +36,11 @@ class DatabaseConfig(BaseModel):
     """SQLAlchemy engine and SQLite-specific configuration."""
 
     # Plain str instead of PostgresDsn: production uses SQLite.
-    url: PostgresDsn = Field(default=PostgresDsn("postgresql://postgres:postgres@localhost:5432/qa_llm"))
+    url: PostgresDsn = Field(
+        default=PostgresDsn(
+            "postgresql+asyncpg://postgres:postgres@localhost:5432/qa_llm"
+        )
+    )
     echo: bool = Field(default=False)
     echo_pool: bool = Field(default=False)
     pool_size: int = Field(default=5)
