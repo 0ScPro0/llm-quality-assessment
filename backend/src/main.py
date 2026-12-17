@@ -1,4 +1,4 @@
-"""FastAPI application entry point.
+﻿"""FastAPI application entry point.
 
 Wires up the database lifecycle (migrations on startup, engine disposal on
 shutdown) and CORS, then serves the app via uvicorn.
@@ -10,7 +10,6 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
 # Allow both `python src/main.py` and `uvicorn main:app` from backend/.
 SRC_DIR = Path(__file__).resolve().parent
@@ -19,7 +18,11 @@ if str(SRC_DIR) not in sys.path:
 
 from core.config import settings  # noqa: E402
 from database.database import database  # noqa: E402
-from middlewares import add_middlewares
+from middlewares import add_middlewares  # noqa: E402
+from api.auth import router as auth_router  # noqa: E402
+from api.tickets import router as tickets_router  # noqa: E402
+from api.messages import router as messages_router  # noqa: E402
+from api.ws import router as ws_router  # noqa: E402
 
 
 @asynccontextmanager
@@ -36,6 +39,12 @@ app = FastAPI(title="LLMQualityAssessment", lifespan=lifespan)
 
 # Add middlewares
 add_middlewares(app)
+
+# Routers (client-operator support system: auth, tickets, chat, realtime).
+app.include_router(auth_router, prefix="/api")
+app.include_router(tickets_router, prefix="/api")
+app.include_router(messages_router, prefix="/api")
+app.include_router(ws_router)
 
 
 if __name__ == "__main__":
