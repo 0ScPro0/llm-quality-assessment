@@ -4,7 +4,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Query, status
 
-from api.deps import CurrentUser, DbSession
+from api.deps import CurrentUser, DbSession, TicketServiceDep
 from enums import TicketStatus
 from schemas.ticket_schemas import (
     TicketCreateRequest,
@@ -13,7 +13,6 @@ from schemas.ticket_schemas import (
     TicketStatusHistoryRead,
     TicketStatusUpdateRequest,
 )
-from services import ticket_service
 from repositories import ticket_status_history_repository
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
@@ -22,8 +21,8 @@ router = APIRouter(prefix="/tickets", tags=["tickets"])
 @router.post("", response_model=TicketRead, status_code=status.HTTP_201_CREATED)
 async def create_ticket(
     payload: TicketCreateRequest,
-    session: DbSession,
     current_user: CurrentUser,
+    ticket_service: TicketServiceDep,
 ) -> TicketRead:
     # Only clients create tickets in the normal flow; admins could be allowed later if needed.
     if current_user.role.value != "client":
@@ -32,7 +31,6 @@ async def create_ticket(
 
         raise ForbiddenError("Only clients can create tickets")
     ticket = await ticket_service.create_ticket(
-        session,
         client=current_user,
         subject=payload.subject,
         description=payload.description,
@@ -42,14 +40,13 @@ async def create_ticket(
 
 @router.get("", response_model=list[TicketRead])
 async def list_tickets(
-    session: DbSession,
     current_user: CurrentUser,
+    ticket_service: TicketServiceDep,
     status_filter: Optional[TicketStatus] = Query(default=None, alias="status"),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=200),
 ) -> list[TicketRead]:
     tickets = await ticket_service.list_tickets(
-        session,
         user=current_user,
         status=status_filter,
         skip=skip,
@@ -59,18 +56,26 @@ async def list_tickets(
 
 
 @router.get("/{ticket_id}", response_model=TicketDetail)
-async def get_ticket(ticket_id: int, session: DbSession, current_user: CurrentUser) -> TicketDetail:
-    ticket = await ticket_service.get_ticket_or_404(session, ticket_id)
+async def get_ticket(
+    ticket_id: int,
+    current_user: CurrentUser,
+    ticket_service: TicketServiceDep,
+) -> TicketDetail:
+    ticket = await ticket_service.get_ticket_or_404(ticket_id)
     ticket_service.ensure_ticket_access(ticket, current_user)
-    data = await ticket_service.get_ticket_detail(session, ticket=ticket)
+    data = await ticket_service.get_ticket_detail(ticket=ticket)
     return TicketDetail.model_validate(data)
 
 
 @router.post("/{ticket_id}/accept", response_model=TicketRead)
-async def accept_ticket(ticket_id: int, session: DbSession, current_user: CurrentUser) -> TicketRead:
-    ticket = await ticket_service.get_ticket_or_404(session, ticket_id)
+async def accept_ticket(
+    ticket_id: int,
+    current_user: CurrentUser,
+    ticket_service: TicketServiceDep,
+) -> TicketRead:
+    ticket = await ticket_service.get_ticket_or_404(ticket_id)
     ticket_service.ensure_ticket_access(ticket, current_user)
-    ticket = await ticket_service.accept_ticket(session, ticket=ticket, operator=current_user)
+    ticket = await ticket_service.accept_ticket(ticket=ticket, operator=current_user)
     return TicketRead.model_validate(ticket)
 
 
@@ -78,13 +83,12 @@ async def accept_ticket(ticket_id: int, session: DbSession, current_user: Curren
 async def change_ticket_status(
     ticket_id: int,
     payload: TicketStatusUpdateRequest,
-    session: DbSession,
     current_user: CurrentUser,
+    ticket_service: TicketServiceDep,
 ) -> TicketRead:
-    ticket = await ticket_service.get_ticket_or_404(session, ticket_id)
+    ticket = await ticket_service.get_ticket_or_404(ticket_id)
     ticket_service.ensure_ticket_access(ticket, current_user)
     ticket = await ticket_service.change_status(
-        session,
         ticket=ticket,
         user=current_user,
         new_status=payload.status,
@@ -93,12 +97,15 @@ async def change_ticket_status(
 
 
 @router.post("/{ticket_id}/close", response_model=TicketRead)
-async def close_ticket(ticket_id: int, session: DbSession, current_user: CurrentUser) -> TicketRead:
+async def close_ticket(
+    ticket_id: int,
+    current_user: CurrentUser,
+    ticket_service: TicketServiceDep,
+) -> TicketRead:
     """Convenience endpoint: RESOLVED -> CLOSED (or admin override via status rules)."""
-    ticket = await ticket_service.get_ticket_or_404(session, ticket_id)
+    ticket = await ticket_service.get_ticket_or_404(ticket_id)
     ticket_service.ensure_ticket_access(ticket, current_user)
     ticket = await ticket_service.change_status(
-        session,
         ticket=ticket,
         user=current_user,
         new_status=TicketStatus.CLOSED,
@@ -111,10 +118,11 @@ async def get_ticket_history(
     ticket_id: int,
     session: DbSession,
     current_user: CurrentUser,
+    ticket_service: TicketServiceDep,
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=200),
 ) -> list[TicketStatusHistoryRead]:
-    ticket = await ticket_service.get_ticket_or_404(session, ticket_id)
+    ticket = await ticket_service.get_ticket_or_404(ticket_id)
     ticket_service.ensure_ticket_access(ticket, current_user)
     history = await ticket_status_history_repository.get_by_ticket(
         session, ticket_id=ticket.id, skip=skip, limit=limit, ascending=True
