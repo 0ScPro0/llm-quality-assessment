@@ -1,7 +1,28 @@
+﻿"""Request/response schemas for chat messages."""
+
+from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+
+# --- API schemas ---
+
+class MessageCreateRequest(BaseModel):
+    content: str = Field(..., min_length=1, max_length=10000)
+
+
+class MessageRead(BaseModel):
+    id: int
+    ticket_id: int
+    sender_id: int
+    content: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# --- Internal/CRUD schemas (kept for repository compatibility) ---
 
 class BaseMessage(BaseModel):
     content: str = Field(..., min_length=1, max_length=10000)
