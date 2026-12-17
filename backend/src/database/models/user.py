@@ -1,8 +1,9 @@
 ﻿from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import String
+from sqlalchemy import DateTime, String
 from sqlalchemy import Enum as EnumSql
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -30,6 +31,15 @@ class User(Base, CreatedAtMixin):
         ),
         nullable=False,
         default=UserRole.CLIENT,
+        index=True,
+    )
+
+    refresh_token: Mapped[str | None] = mapped_column(
+        String(512), nullable=True, unique=True, index=True
+    )
+    refresh_token_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
         index=True,
     )
 
