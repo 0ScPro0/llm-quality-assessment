@@ -1,4 +1,4 @@
-"""Application settings loaded from environment variables and backend/.env.
+﻿"""Application settings loaded from environment variables and backend/.env.
 
 Nested sections are overridden with the ``SECTION__FIELD`` delimiter,
 e.g. ``DATABASE__URL`` or ``SERVER__PORT``.
@@ -7,7 +7,7 @@ e.g. ``DATABASE__URL`` or ``SERVER__PORT``.
 from pathlib import Path
 from typing import List
 
-from pydantic import BaseModel, Field, field_validator, PostgresDsn
+from pydantic import BaseModel, Field, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).parent.parent.parent  # backend
@@ -33,9 +33,8 @@ class ServerConfig(BaseModel):
 
 
 class DatabaseConfig(BaseModel):
-    """SQLAlchemy engine and SQLite-specific configuration."""
+    """SQLAlchemy engine and database configuration."""
 
-    # Plain str instead of PostgresDsn: production uses SQLite.
     url: PostgresDsn = Field(
         default=PostgresDsn(
             "postgresql+asyncpg://postgres:postgres@localhost:5432/qa_llm"
@@ -48,6 +47,14 @@ class DatabaseConfig(BaseModel):
     pool_pre_ping: bool = Field(default=True)
 
 
+class SecurityConfig(BaseModel):
+    secret_key: str
+    algorithm: str = Field(default="HS256")
+    access_token_expire_minutes: int = Field(default=30)
+    refresh_token_expire_days: int = Field(default=30)
+    dev_mode: bool = Field(default=False)
+
+
 class AIConfig(BaseModel):
     """Placeholder for future AI provider settings."""
 
@@ -57,9 +64,10 @@ class AIConfig(BaseModel):
 class Settings(BaseSettings):
     """Root settings object composed of the nested configuration sections."""
 
-    server: ServerConfig = ServerConfig()
-    ai: AIConfig = AIConfig()
-    database: DatabaseConfig = DatabaseConfig()
+    server: ServerConfig = Field(default_factory=ServerConfig)
+    database: DatabaseConfig = Field(default_factory=DatabaseConfig)
+    security: SecurityConfig = Field(default_factory=SecurityConfig)
+    ai: AIConfig = Field(default_factory=AIConfig)
 
     model_config = SettingsConfigDict(
         env_nested_delimiter="__",
