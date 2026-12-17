@@ -135,6 +135,7 @@ Desktop.ini
 *_key.txt
 *_secret.txt
 config/secrets.*
+credentials.txt
 
 # Database dumps
 *.dump
